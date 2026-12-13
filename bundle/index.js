@@ -111,11 +111,23 @@ function detailGuidance(value) {
     + `当前挡位：${entry.id}/5（${entry.name}）。${entry.guidance}${tail}`
 }
 
+/** Short per-message reminder after the scale has been explained once. */
+function detailBrief(value, processOn) {
+  const level = detailLevel(value)
+  const entry = DETAIL_LEVELS[level - 1]
+  return `【建模细节 ${entry.id}/5 · ${entry.name} · 建模过程：${processOn ? '开' : '关'}】`
+}
+
 const MODELING_PROCESS_GUIDANCE =
   '【建模过程】请把建模拆成看得见的阶段，一次只做一步：1) 基础块面（立方体、圆柱等）'
   + '2) 大形与比例 3) 结构件 4) 倒角与细分 5) 材质 6) 灯光、相机与检查。'
   + '每个阶段都用 blender_exec 落到场景里并简短说明这一步做了什么，'
   + '不要一次写完整个模型；让用户能在视口里看到它一步步长出来。'
+
+// The long explanation is injected once per Session; afterwards each prompt only carries
+// the current level and switches. Sets are process-local, so a Host restart re-introduces once.
+const detailIntroduced = new Set()
+const processIntroduced = new Set()
 
 /** Build the provider-grouped model catalog for the HUD (same shape as DSH's). */
 async function buildModelCatalog(ctx) {
@@ -779,14 +791,28 @@ function makeHudHandler(ctx, bridge) {
         return
       }
       const context = typeof body.context === 'string' ? body.context.trim() : ''
-      const notes = []
-      notes.push(detailGuidance(body.detailLevel !== undefined
+      const level = body.detailLevel !== undefined
         ? body.detailLevel
-        : readSettings().detailLevel))
-      if (body.modelingProcess !== undefined
+        : readSettings().detailLevel
+      const processOn = body.modelingProcess !== undefined
         ? body.modelingProcess === true
-        : readSettings().modelingProcess === true) {
-        notes.push(MODELING_PROCESS_GUIDANCE)
+        : readSettings().modelingProcess === true
+      const sessionKey = String(agent.id)
+      const notes = []
+      if (!detailIntroduced.has(sessionKey)) {
+        // First prompt in this Session: explain the whole scale once.
+        detailIntroduced.add(sessionKey)
+        notes.push(detailGuidance(level))
+        if (processOn) {
+          processIntroduced.add(sessionKey)
+          notes.push(MODELING_PROCESS_GUIDANCE)
+        }
+      } else {
+        notes.push(detailBrief(level, processOn))
+        if (processOn && !processIntroduced.has(sessionKey)) {
+          processIntroduced.add(sessionKey)
+          notes.push(MODELING_PROCESS_GUIDANCE)
+        }
       }
       if (context.length > 0) notes.push('（Blender 上下文：' + context + '）')
       notes.push(body.text)
