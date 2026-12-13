@@ -20,8 +20,26 @@ const DEFAULT_HOST = '127.0.0.1'
 const DEFAULT_PORT = 9876
 const CONNECT_TIMEOUT_MS = 3000
 const CALL_TIMEOUT_MS = 120000
-const HUD_EXE = 'C:\\Users\\admin\\Desktop\\blender-mode\\hud\\src\\HudShell.exe'
-const OVERLAY_EXE = fileURLToPath(new URL('../transition/TransitionOverlay.exe', import.meta.url))
+function firstExisting(paths) {
+  for (const candidate of paths) {
+    try {
+      if (fs.existsSync(candidate)) return candidate
+    } catch {
+      // Keep looking.
+    }
+  }
+  return paths[0]
+}
+
+// Works in the source layout (bundle/index.js + ../hud/src) and in the npm package
+// (index.js + ./hud), so the published plugin needs no absolute paths.
+const HUD_EXE = firstExisting([
+  fileURLToPath(new URL('../hud/HudShell.exe', import.meta.url)),
+  fileURLToPath(new URL('../hud/src/HudShell.exe', import.meta.url)),
+])
+const OVERLAY_EXE = firstExisting([
+  fileURLToPath(new URL('../transition/TransitionOverlay.exe', import.meta.url)),
+])
 const SETTINGS_DIR = path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'blender-mode')
 const SETTINGS_FILE = path.join(SETTINGS_DIR, 'settings.json')
 const DEFAULT_SETTINGS = {

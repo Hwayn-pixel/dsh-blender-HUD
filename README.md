@@ -160,7 +160,15 @@ DSH 原本只能在浏览器 / 桌面窗口里对话。这个插件把"对话"�
 
 ### 2. DSH 插件
 
-把 `bundle/` 链接进 DSH profile（以 `desktop` profile 为例）：
+最省事的方式是从 npm 安装（包里已经带了 HUD 和转场 exe，Windows x64）：
+
+```bash
+pnpm add dsh-blender-hud
+```
+
+然后把 `dsh-blender-hud` 加进 profile 的 `dsh.profile.bundles`，重启 DSH。
+
+也可以把 `bundle/` 直接链接进 profile（以 `desktop` profile 为例）：
 
 `%USERPROFILE%\.dsh\profiles\desktop\package.json`
 
@@ -349,6 +357,7 @@ blender --background --factory-startup --python blender-addon\test_socket.py
 | 9876 未监听 | Blender 没开，或 addon 没启用 |
 | HUD 不出现 | 看 `hud/src/hud.log`；确认 Blender 没最小化 |
 | 模型菜单显示"读取模型失败" | 会自动重试 2 次；仍失败看 `hud.log` 的 `models() error:` |
+| npm 安装后 HUD 不出现 | 确认是 Windows；HUD/转场 exe 随包发布，不需要另装 |
 | 点 Blender 按钮没反应 | 看浏览器控制台与 `/blender-mode/hud/health` |
 | 工具报连接错误 | 确认 addon 已启用、端口一致 |
 | 转场后焦点不对 | 再点一次 Blender 窗口，或重开模式 |
