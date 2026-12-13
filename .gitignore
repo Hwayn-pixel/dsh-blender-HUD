@@ -1,0 +1,26 @@
+# Build output
+hud/build/
+transition/build/
+hud/scratch/
+*.exe
+*.dll
+*.pdb
+
+# Logs
+*.log
+
+# Local backups
+*.bak-*
+*.bak_*
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Internal design notes (local only)
+DESIGN-LOG.md

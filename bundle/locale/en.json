@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Blender Mode",
+    "description": "Control a running Blender from DeepSeek Harness: execute bpy scripts, read the scene, and (later) switch the desktop into a window-bound Blender HUD.",
+    "detail": "docs/DETAIL.md"
+  }
+}

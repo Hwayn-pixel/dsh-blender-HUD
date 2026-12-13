@@ -1,0 +1,3 @@
+- insert:
+    - id: blender-mode
+      name: '@local/blender-mode'

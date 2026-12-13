@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Blender 模式",
+    "description": "从 DeepSeek Harness 控制正在运行的 Blender：执行 bpy 脚本、读取场景，后续把桌面切换成绑定 Blender 窗口的 HUD。",
+    "detail": "docs/DETAIL.md"
+  }
+}
